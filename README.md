@@ -156,6 +156,8 @@ make debug             # open the DevTools of the extension UI
 Questions, ideas and "show what you built" go to the
 [Hyland OpenArch group](https://community.hyland.com/group/26-hyland-openarch) on Hyland Community.
 Bugs and feature requests for this project go to its GitHub issues.
+The sources that the community tools bring into Hyland OpenArch, and how each keeps its permissions,
+are listed in the [sources matrix](https://github.com/AlfrescoLabs/openarch-app/blob/main/docs/sources.md).
 
 ## License
 
