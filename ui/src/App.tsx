@@ -2,7 +2,8 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { createDockerDesktopClient } from '@docker/extension-api-client';
 import { Alert, Box, CircularProgress, Link, Stack, Tab, Tabs, Typography } from '@mui/material';
 import { Cli, CliError, Exit, type Host } from './cli';
-import type { Credentials, Status } from './types';
+import type { Credentials, Status, VersionInfo } from './types';
+import { testedVersion } from './version';
 import { Setup } from './screens/Setup';
 import { Dashboard, type Desktop } from './screens/Dashboard';
 import { TryIt } from './screens/TryIt';
@@ -34,11 +35,19 @@ export function App() {
   const [busy, setBusy] = useState<string | null>(null);
   const [tab, setTab] = useState(0);
   const [update, setUpdate] = useState<string | null>(null);
+  const [tested, setTested] = useState<string | null>(null);
 
   useEffect(() => cli.subscribe(setBusy), [cli]);
   useEffect(() => {
     void latestNewerThan(__EXTENSION_VERSION__).then(setUpdate);
   }, []);
+  // An older CLI does not report the tested version: the UI then names no number.
+  useEffect(() => {
+    cli.json<VersionInfo>(['version']).then(
+      (v) => setTested(testedVersion(v)),
+      () => setTested(null),
+    );
+  }, [cli]);
 
   const refresh = useCallback(async () => {
     try {
@@ -100,6 +109,7 @@ export function App() {
       {status === 'none' && (
         <Setup
           cli={cli}
+          tested={tested}
           onStarted={(e) => {
             setError(e ?? null);
             void refresh();
@@ -120,6 +130,7 @@ export function App() {
               status={status}
               creds={creds}
               busy={busy}
+              tested={tested}
               refresh={() => void refresh()}
               onRemoved={() => {
                 setTab(0);

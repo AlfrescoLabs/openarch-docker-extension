@@ -21,6 +21,7 @@ import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import { Cli, CliError } from '../cli';
 import type { Doctor } from '../types';
 import { ErrorAlert } from './common';
+import { recommendedLabel } from '../version';
 
 // CONTEXT is the name of the workspace context. Demo contexts get "-alice", "-bob" and "-carol".
 export const CONTEXT = 'oa-desktop';
@@ -77,7 +78,7 @@ export function initArgs(o: SetupOptions): string[] {
 
 const chipColor = { ok: 'success', warn: 'warning', fail: 'error', skip: 'default' } as const;
 
-export function Setup({ cli, onStarted }: { cli: Cli; onStarted: (error?: unknown) => void }) {
+export function Setup({ cli, tested, onStarted }: { cli: Cli; tested: string | null; onStarted: (error?: unknown) => void }) {
   const [o, setO] = useState<SetupOptions>(defaults);
   const [doctor, setDoctor] = useState<Doctor | null>(null);
   const [error, setError] = useState<unknown>(null);
@@ -174,7 +175,7 @@ export function Setup({ cli, onStarted }: { cli: Cli; onStarted: (error?: unknow
           onChange={(e) => set({ version: e.target.value as Version })}
           sx={{ minWidth: 280 }}
         >
-          <MenuItem value="recommended">Recommended (tested with this extension)</MenuItem>
+          <MenuItem value="recommended">{recommendedLabel(tested)}</MenuItem>
           <MenuItem value="latest">Latest (not tested yet)</MenuItem>
           <MenuItem value="custom">Another tag</MenuItem>
         </TextField>

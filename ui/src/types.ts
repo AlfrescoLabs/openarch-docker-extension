@@ -95,3 +95,10 @@ export interface SemanticResult {
   hits: SemanticHit[];
   totalCount: number;
 }
+
+// VersionInfo is the output of 'openarch version'. openarchVersion is the
+// Hyland OpenArch version tested with the CLI; older CLI releases leave it out.
+export interface VersionInfo {
+  version: string;
+  openarchVersion?: string;
+}

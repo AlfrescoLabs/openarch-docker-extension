@@ -91,7 +91,8 @@ docker model pull ai/mxbai-embed-large
 Without them, "Load sample data" loads the documents without vectors and says why.
 
 The options apply when OpenArch starts the first time. To change them, use "Remove everything" and start again.
-Only the version can change later: "Change version" makes a backup first, so that you can go back.
+Only the version can change later: "Change version" offers the recommended version, the latest one or any tag. It makes
+a backup first, so that you can go back.
 
 ## Screenshots
 

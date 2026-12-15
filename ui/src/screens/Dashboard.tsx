@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   Alert,
   Box,
@@ -24,6 +24,7 @@ import ContentCopyIcon from '@mui/icons-material/ContentCopy';
 import { Cli } from '../cli';
 import type { Backup, Credentials, Status } from '../types';
 import { ErrorAlert } from './common';
+import { changeChoices, chosenVersion, recommendedLabel, type VersionChoice } from '../version';
 
 export interface Desktop {
   openExternal(url: string): void;
@@ -39,6 +40,7 @@ export function Dashboard(props: {
   status: Status;
   creds: Credentials | null;
   busy: string | null;
+  tested: string | null;
   refresh: () => void;
   onRemoved: () => void;
 }) {
@@ -239,7 +241,13 @@ export function Dashboard(props: {
         </DialogActions>
       </Dialog>
 
-      <VersionDialog open={versionOpen} current={s?.version ?? ''} onClose={() => setVersionOpen(false)} onChange={(v) => void changeVersion(v)} />
+      <VersionDialog
+        open={versionOpen}
+        current={s?.version ?? ''}
+        tested={props.tested}
+        onClose={() => setVersionOpen(false)}
+        onChange={(v) => void changeVersion(v)}
+      />
 
       <Dialog open={removeOpen} onClose={() => setRemoveOpen(false)}>
         <DialogTitle>Remove everything?</DialogTitle>
@@ -258,10 +266,26 @@ export function Dashboard(props: {
   );
 }
 
-function VersionDialog(props: { open: boolean; current: string; onClose: () => void; onChange: (v: string) => void }) {
-  const [choice, setChoice] = useState<'latest' | 'custom'>('latest');
+const choiceLabel = (c: VersionChoice, tested: string | null) =>
+  ({ recommended: recommendedLabel(tested), latest: 'Latest (not tested yet)', custom: 'Another tag' })[c];
+
+function VersionDialog(props: {
+  open: boolean;
+  current: string;
+  tested: string | null;
+  onClose: () => void;
+  onChange: (v: string) => void;
+}) {
+  const choices = changeChoices(props.current, props.tested);
+  const [choice, setChoice] = useState<VersionChoice>(choices[0]);
   const [tag, setTag] = useState('');
-  const version = choice === 'latest' ? 'latest' : tag.trim();
+  // Each time the dialog opens, start from the default choice.
+  useEffect(() => {
+    if (props.open) {
+      setChoice(changeChoices(props.current, props.tested)[0]);
+    }
+  }, [props.open, props.current, props.tested]);
+  const version = chosenVersion(choice, props.tested, tag);
   return (
     <Dialog open={props.open} onClose={props.onClose}>
       <DialogTitle>Change the Hyland OpenArch version</DialogTitle>
@@ -271,9 +295,12 @@ function VersionDialog(props: { open: boolean; current: string; onClose: () => v
             Now: {props.current}. The extension makes a backup first, then pulls the new image, restarts Hyland OpenArch and runs a
             smoke test. A version that is not tested can fail: the backup lets you go back.
           </Typography>
-          <TextField select label="Version" value={choice} onChange={(e) => setChoice(e.target.value as 'latest' | 'custom')}>
-            <MenuItem value="latest">Latest</MenuItem>
-            <MenuItem value="custom">Another tag</MenuItem>
+          <TextField select label="Version" value={choice} onChange={(e) => setChoice(e.target.value as VersionChoice)}>
+            {choices.map((c) => (
+              <MenuItem key={c} value={c}>
+                {choiceLabel(c, props.tested)}
+              </MenuItem>
+            ))}
           </TextField>
           {choice === 'custom' && <TextField label="Tag, for example 1.0.90" value={tag} onChange={(e) => setTag(e.target.value)} />}
         </Stack>
