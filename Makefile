@@ -1,6 +1,6 @@
 IMAGE       ?= angelborroy/openarch-extension
 TAG         ?= dev
-CLI_VERSION ?= 0.15.1
+CLI_VERSION ?= 0.16.0
 CLI_SRC     ?= ../openarch-cli
 PLATFORMS   ?= linux/amd64,linux/arm64
 
